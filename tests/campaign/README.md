@@ -108,6 +108,8 @@ offscreen renders, and do not constitute an interactive human playtest.
 `TwoHitEnemyTest` expects stage 3's ellipse patrol, checks stage 9's mixed
 patrol, and preserves the two-hit enemy assertions.
 
-This is a focused check command, not a full-suite claim. The existing
-`KfcBossChecks` and `KfcProgressionChecks` have separate `GameState` constructor
-compilation errors; this change does not modify those tests.
+This focused command also runs `KfcProgressionChecks`: ordinary stages use
+`GameSettings.getEnemyCount()` for occupied slots rather than rectangular grid
+capacity, and stages 5/10 verify their boss encounters. The fixture uses the current
+GameState API. `KfcBossChecks` and CI changes remain in the separate PR47.
+See [count validation](../../docs/kfc/pr46-count-validation.md) for evidence.

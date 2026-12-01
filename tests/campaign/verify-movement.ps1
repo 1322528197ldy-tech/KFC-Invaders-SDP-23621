@@ -27,17 +27,18 @@ try {
     $compileArguments = @('-J-Duser.language=en', '--release', '17', '-encoding', 'UTF-8', '-d', $classPath)
     Invoke-JavaTool 'javac' ($compileArguments + $productionSources) (Join-Path $verificationPath 'production-compile.log')
     $testArguments = @('-J-Duser.language=en', '--release', '17', '-encoding', 'UTF-8', '-cp', "$classPath;res",
-        '-d', $classPath, 'tests/CampaignMovementTest.java', 'tests/TwoHitEnemyTest.java')
+        '-d', $classPath, 'tests/CampaignMovementTest.java', 'tests/TwoHitEnemyTest.java', 'tests/kfc/KfcProgressionChecks.java')
     Invoke-JavaTool 'javac' $testArguments (Join-Path $verificationPath 'test-compile.log')
-    foreach ($suite in @('CampaignMovementTest', 'TwoHitEnemyTest')) {
+    foreach ($suite in @('CampaignMovementTest', 'TwoHitEnemyTest', 'KfcProgressionChecks')) {
         $suitePath = Join-Path $verificationPath $suite
         New-Item -ItemType Directory -Force -Path $suitePath | Out-Null
         Copy-Item -LiteralPath $classPath -Destination $suitePath -Recurse
         $suiteClasses = Join-Path $suitePath 'classes'
         $suiteLog = Join-Path $verificationPath ($suite + '.log')
         $runArguments = @('-Duser.language=en', '-Djava.awt.headless=true', '-cp', "$suiteClasses;res", $suite)
+        if ($suite -eq 'KfcProgressionChecks') { $runArguments += (Join-Path $suitePath 'screenshots') }
         Invoke-JavaTool 'java' $runArguments $suiteLog
-        Get-Content -LiteralPath $suiteLog | Select-String '^PASS:' | ForEach-Object { $_.Line }
+        Get-Content -LiteralPath $suiteLog | Select-String '^(PASS:|TOTAL)' | ForEach-Object { $_.Line }
     }
     Write-Host "Verified in: $verificationPath"
 } finally {

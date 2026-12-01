@@ -450,6 +450,7 @@ public final class CampaignMovementTest {
 
     @SuppressWarnings("unchecked")
     private static void screenLifecycle(int stage) throws Exception {
+        ItemSystem.forLevel(1);
         GameScreen game = new GameScreen(new GameState(stage, 0, 3, 0, 0, 0),
                 settings(stage), false, WIDTH, HEIGHT, 60);
         game.initialize();
