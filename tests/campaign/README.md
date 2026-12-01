@@ -141,10 +141,10 @@ and entry review sheet without opening a native window.
 `TwoHitEnemyTest` expects stage 3's ellipse patrol, checks stage 9's mixed
 patrol, and preserves the two-hit enemy assertions.
 
-This is a focused check command, not a full-suite claim. The existing
-`KfcBossChecks` and `KfcProgressionChecks` have separate `GameState` constructor
-compilation errors; this change does not modify those tests.
-
-
-For final review evidence and the separate PR46/PR47 fixture handoff, see
-[the campaign final review](../../docs/kfc/campaign-final-review.md).
+This focused command runs four suites. `KfcProgressionChecks` validates every
+scout wave against `CampaignWaves.plannedEnemyCount(wave)` and the main wave
+against `GameSettings.getEnemyCount()`. It checks visible entry, transitions and
+that early clears do not finish the stage; stages 5/10 verify their bosses.
+The packaged full runner also includes this progression fixture (23 suites).
+`KfcBossChecks` and CI changes remain in the separate PR47.
+For count and integration evidence, see [the campaign final review](../../docs/kfc/campaign-final-review.md).

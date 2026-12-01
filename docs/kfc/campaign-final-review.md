@@ -3,48 +3,41 @@
 ## Submission scope
 
 This submission contains Haozhe's campaign-wave work and its regression fixes.
-It is based on PR #46 at `253a5735709902c348b0e6ab21ef285d621f20f4`.
+It includes the PR #46 count fix at `17027061bd61923aa98c573d885311a95fb68717`.
 The main formation settings, sprites, logical screen size and window settings remain
 those of that baseline. Independent scout waves, raised centered entries, solid
 sprite pixels and the vertical-leg movement fix are included.
 
-PR #47's workflow and KFC fixture files are **not changed or merged here**, per the
-requested ownership boundary. No pull request has been merged by this work.
+The progression/count fixture is fixed in PR46 and extended for waves in PR48.
+PR47's branch, boss fixture and CI workflow are not modified or merged here.
+Neither PR46 nor PR48 has been merged into main by this work.
 
-## Separate #46 / #47 combination check
+## Enemy-count regression and PR47 compatibility
 
-Inputs:
-
-- [PR #46](https://github.com/1322528197ldy-tech/KFC-Invaders-SDP-23621/pull/46):
-  `253a5735709902c348b0e6ab21ef285d621f20f4`.
-- [PR #47](https://github.com/1322528197ldy-tech/KFC-Invaders-SDP-23621/pull/47):
-  `427efa9274647b8fd89e50f2764625053ce9994d`.
-
-They were combined in an isolated local checkout. `KfcBossChecks` passed 62 checks.
-`KfcProgressionChecks` failed on stage 7: its rectangular expectation is 10 x 6 = 60,
-whereas PR46's hollow frame has 28 occupied positions. The cross on stage 8 also has
-28 positions, and the crossing ranks on stage 9 have 33. Grid dimensions describe
+The original PR46/PR47 combination failed at stage 7: its rectangular expectation
+was 10 x 6 = 60, but the hollow frame contains 28 occupied positions. Stage 8's
+cross contains 28 and stage 9's crossing ranks contain 33. Grid dimensions describe
 the envelope, not the population of a sparse silhouette.
 
-Changing the combined fixture's full-formation assertion to
-`count == settings.getEnemyCount()` resolved the mismatch. On local verification
-commit `50f823a9e3dfa389626ee81b3b70ecceac8b1d35`, the unchanged combined runtime
-passed `KfcBossChecks` (62) and `KfcProgressionChecks` (27), using separate class,
-working and save directories. That verification commit is local-only; the peer's
-fixture patch is not part of this submission.
+PR46 commit `17027061bd61923aa98c573d885311a95fb68717` formally fixes the
+progression assertion to `GameSettings.getEnemyCount()`, updates the fixture for
+the current GameState API, and checks stages 5/10 as boss encounters. Its focused
+runner passes 8,621,095 campaign assertions, 275 two-hit and 27 progression checks.
 
-For the wave version, the KFC fixture owner must additionally check the active
-wave rather than expecting the full main formation immediately after initialize:
+That exact fix and PR47 head `427efa9274647b8fd89e50f2764625053ce9994d` were
+combined only in a local verification checkout at
+`f0d1af1352fc14dba9b75bb840da26b2bc706cfe`. Both `KfcBossChecks` (62) and
+`KfcProgressionChecks` (27) passed using isolated class/working/save directories.
+No commits were pushed to PR47.
 
-- `CampaignWaves.plannedEnemyCount(1/2/3)` supplies each planned wave count.
-- The third wave retains `GameSettings.getEnemyCount()` and the original elite budget.
-- Wait for entry to finish before the visible enemy-hit/coin/VFX fixture.
-- Early clears must advance to the next wave; only the main clear completes the stage.
-
-A local wave-aware fixture adaptation also passed 70 boss and 107 progression
-checks. It was kept separate and handed off as integration evidence, rather than
-changing the teammate's tests here. These checks are not a claim that PR47's
-unchanged fixtures already accept the new wave system.
+PR48 also needs a wave-aware expectation: the first two scout encounters are
+smaller than the main layout. Its submitted `KfcProgressionChecks` now runs the
+actual GameScreen through all three waves in each ordinary stage, waits for entry,
+checks `CampaignWaves.plannedEnemyCount(wave)` for active counts, and checks the
+third wave against `GameSettings.getEnemyCount()`. Real projectile collisions clear
+the scouts, which must advance waves without finishing the stage. Boss stages
+remain separate. This fixture passes 107 checks and is included in both the
+focused campaign runner and the 23-suite packaged regression run.
 
 ## Column-clear acceleration and movement
 
@@ -91,11 +84,11 @@ Run the submitted campaign and connected-system regression set with JDK17+:
 python tests/display/verify-display.py --full --output campaign-results
 ```
 
-The runner covers 22 suites with isolated packaged-game/save/settings directories.
+The runner covers 23 suites with isolated packaged-game/save/settings directories.
 Its wave regression includes count budgets, all eight scout pairs, entry geometry,
 pause/Freeze/restart, real projectile collisions, final-only rewards, wall turns,
-vertical-leg column clears, pacing and solid pixels at fractional zoom. The current
-KFC-owned legacy fixtures are excluded and left to their owner as described above.
+vertical-leg column clears, pacing and solid pixels at fractional zoom. The wave-aware progression fixture is included; PR47
+continues to own its separate boss-fixture and CI changes.
 CI/build evidence and the tested head SHA are recorded in the submission PR.
 
 ![Independent campaign waves and top entry](screenshots/campaign-wave-entry.png)
@@ -103,21 +96,20 @@ CI/build evidence and the tested head SHA are recorded in the submission PR.
 The image is rendered through the actual GameScreen; it is not a native-window
 playthrough. Remaining acceptance: compare the same final commit, ship and equipment
 in a human playtest, record time/lives/item use and assess added scout income, then
-coordinate the KFC fixture update with Seonghyeon before final integration. No new
+coordinate final integration with Seonghyeon. No new
 wave feature is required to complete this submission's implemented scope.
 
 ## Final own-scope validation
 
-`python tests/display/verify-display.py --full --output bin/own-campaign-final`
-passed all **22** selected suites on Windows / OpenJDK 21.0.10, compiling with
+`python tests/display/verify-display.py --full --output bin/pr48-final-counts`
+passed all **23** selected suites on Windows / OpenJDK 21.0.10, compiling with
 `--release 17` and exercising the packaged game with isolated settings and saves.
-This includes campaign movement (8,621,127 assertions), wave/entry/pacing checks
-(935,491 assertions), two-hit checks (275), boss attacks, effects, navigation,
+This includes campaign movement (8,621,143 assertions), wave/entry/pacing checks
+(935,491 assertions), two-hit checks (275), progression/count checks (107), boss attacks, effects, navigation,
 window-size behavior, startup and the connected Endless/shop/reward systems.
 
 The machine-readable results are in [campaign-regression-results.json](campaign-regression-results.json).
 The screenshot below renders the actual GameScreen, with no native window opened.
-Human difficulty/equipment playtesting and the test owner's PR47 fixture update
-remain separate review work.
+Human difficulty/equipment playtesting remains separate review work.
 
 ![Independent campaign waves and top entry](screenshots/campaign-wave-entry.png)
