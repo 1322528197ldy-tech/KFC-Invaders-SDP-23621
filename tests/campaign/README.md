@@ -25,31 +25,55 @@ budgets are 26, 32, 34 and 41. Stage 6's serpentine cycle takes 1080 updates
 (18 seconds at 60 Hz) to provide a gentler introduction to late campaigns.
 Values are initial playtest candidates.
 
-## Integration with the next campaign batching PR
+## Independent centered-entry waves (KAN-13)
 
-Call `EnemyShipFormation.createSpawnPlan(settings)` once at the start of a level.
-Each immutable `SpawnSlot` records the original column, row, machine sprite and
-health. Partition that plan into disjoint batches, by machine type or another
-chosen ordering, then pass each selected list to `new EnemyShipFormation(settings,
-batchSlots)`. Generating a new plan for each batch would resample the elite budget.
+The main formation settings and sprite assets come from PR #46 (`253a573`).
+Logical screen size and window scaling are unchanged. Campaign encounters now opt
+into a centered landing and smooth patrol start. The renderer fills each sprite
+pixel as a solid 2x2 block instead of outlining a 1x1 box: the old stroke geometry
+left visible grid gaps at 1.25x rendering. Top-entry enemies are clipped below the
+HUD so they cannot paint across its text and separator.
 
-Sparse batches use the whole layout's patrol envelope and retain their original
-column identities. Slots can be supplied in any order. Empty batches and entirely
-absent columns are safe; overlapping/invalid slot positions are rejected.
+Each ordinary stage has its own pair of short scout encounters, followed by its
+original complete main silhouette. The first two waves differ in both geometry
+and entry direction; each stage uses all three directions once:
 
-The next PR's scheduler must track unspawned batches and gate the `isCleared`
-condition in `GameScreen.update`: clearing the active batch advances the scheduler;
-the level clear, victory sound, rewards and next-stage transition follow only
-after both the active formation and pending batches are exhausted. Pause, Freeze
-and restart must also stop/reset its spawn timers and reuse/reset the level plan.
-This API is validated here; the scheduler and automatic batch progression belong
-to that next PR.
+| Stage | Wave 1 | Wave 2 | Main-wave entry | Extra scouts |
+| --- | --- | --- | --- | --- |
+| 1 | 3-ship V, top | 4-ship diamond, left | Right | 7 |
+| 2 | 3-ship diagonal, right | 4-ship zigzag, top | Left | 7 |
+| 3 | 4-ship horizontal rank, top | 5-ship arrow, right | Left | 9 |
+| 4 | 4-ship echelon, left | 5-ship split wings, top | Right | 9 |
+| 6 | 4-ship staircase, top | 5-ship arrow, left | Right | 9 |
+| 7 | 5-ship wide V, right | 6-ship twin columns, top | Left | 11 |
+| 8 | 5-ship trident, top | 6-ship stacked chevrons, left | Right | 11 |
+| 9 | 5-ship broken rank, left | 6-ship double V, right | Top | 11 |
 
-For human balance checks, compare the same commit, ship and equipment, starting
-with stage 1 and playing through stage 4, then stages 6-9. Record clear time,
-lives lost and collected/used items, especially rapid fire, shield and Freeze.
-Jeremie can compare the stage 3-4 difficulty progression; Dongjeong can assess
-the effects of bonuses. Human balance approval remains pending.
+A whole formation starts entirely offscreen and translates rigidly over 1.2 active
+seconds to a horizontally centered landing, up to 36 logical pixels above its
+previous vertical center. Tall formations reserve enough room for the upper arc.
+Entry never advances the patrol phase or enables enemy fire. Player bullets can
+hit arriving enemies. Once settled, patrol movement ramps in smoothly and remains
+between the HUD and the player area. Surviving edges still reach a side wall after
+outer-column losses, without a jump. Main-wave layouts, machine types, elites,
+firing intervals and route families/cycle lengths remain those configured in PR46.
+The centered encounter uses a different start position and vertical travel extent.
+The raised patrol expands into the space above while retaining each route's previous
+lowest point and player clearance. Upper arcs stay below the HUD at y=80; large
+formations reduce the lift rather than flattening their upward motion.
+
+The next encounter requires a completely cleared field and a 0.75-second active
+break. Surviving enemy bullets are cleared during that break; the small wave label
+is shown only on the empty field. Pause, Freeze, opening countdown, player respawn
+and game over hold entry and transition timers. Restart starts wave one again.
+Only clearing wave three awards the level reward and enables the next stage.
+Boss stages 5/10 keep their existing encounters.
+
+The scout waves add ordinary one-hit enemies before the complete main formation.
+Whole-level enemy counts are 22, 27, 29, 39, 33, 39, 39 and 44 for stages 1-4 and 6-9;
+late-stage health totals are 35, 43, 45 and 52. Scout fire is gentler, with no elites.
+Human playtesting should assess clear time and added item/coin income; geometry
+checks alone do not establish balance approval.
 
 From the repository root, with JDK 17 or later on PATH, run:
 
@@ -57,7 +81,7 @@ From the repository root, with JDK 17 or later on PATH, run:
 powershell -ExecutionPolicy Bypass -File tests/campaign/verify-movement.ps1
 ```
 
-The script compiles production code and the two selected suites, runs with an
+The script compiles production code and the three selected suites, runs with an
 offscreen renderer, and prints `PASS:` results. Build output, logs, and disposable
 save files stay in a new `bin/campaign-check-*` directory. Player saves are not used.
 The test renderer follows the existing Endless checks' `Unsafe` adapter and needs
@@ -71,15 +95,15 @@ mkdir -p "$check_dir/classes"
 find src -name '*.java' > "$check_dir/sources.txt"
 javac --release 17 -encoding UTF-8 -d "$check_dir/classes" @"$check_dir/sources.txt"
 javac --release 17 -encoding UTF-8 -cp "$check_dir/classes:res" \
-  -d "$check_dir/classes" tests/CampaignMovementTest.java tests/TwoHitEnemyTest.java
-for suite in CampaignMovementTest TwoHitEnemyTest; do
+  -d "$check_dir/classes" tests/CampaignMovementTest.java tests/CampaignWavesTest.java tests/TwoHitEnemyTest.java
+for suite in CampaignMovementTest CampaignWavesTest TwoHitEnemyTest; do
   mkdir -p "$check_dir/$suite"
   cp -R "$check_dir/classes" "$check_dir/$suite/classes"
   java -Djava.awt.headless=true -cp "$check_dir/$suite/classes:res" "$suite" || exit 1
 done
 ```
 
-`CampaignMovementTest` checks:
+`CampaignMovementTest` checks the retained PR46 main encounter:
 
 - Campaign layouts, enemy counts and non-overlapping spawn positions.
 - Three full 720-update loops for stages 2-4, plus stage 1's diagonal return trips.
@@ -105,9 +129,22 @@ An optional output-directory argument to `CampaignMovementTest` renders the real
 campaign screens into `campaign-formations.png` for PR layout review. These are
 offscreen renders, and do not constitute an interactive human playtest.
 
+`CampaignWavesTest` checks every wave at 432x497 and 448x520: fully offscreen
+starts from three edges, rigid spacing on every entry frame, horizontally centered, raised end positions,
+eight distinct scout pairs, original main-wave types/elite counts, no replacement while enemies
+live, inter-wave delay, final-clear gating and no extra wave. It also uses the real
+GameScreen update/collision path for countdown, pause, Freeze, restart, kill counts
+and one-time level rewards. It also checks patrol bounds, smooth handoff and live-edge
+wall turns, vertical-leg column clears, measured clear-column pacing, plus solid pixel coverage at 1x/1.25x/1.5x/2x zoom. An optional output-directory argument renders a wave
+and entry review sheet without opening a native window.
+
 `TwoHitEnemyTest` expects stage 3's ellipse patrol, checks stage 9's mixed
 patrol, and preserves the two-hit enemy assertions.
 
 This is a focused check command, not a full-suite claim. The existing
 `KfcBossChecks` and `KfcProgressionChecks` have separate `GameState` constructor
 compilation errors; this change does not modify those tests.
+
+
+For final review evidence and the separate PR46/PR47 fixture handoff, see
+[the campaign final review](../../docs/kfc/campaign-final-review.md).

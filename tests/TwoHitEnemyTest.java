@@ -1,3 +1,4 @@
+import engine.CampaignWaves;
 import java.awt.Color;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -41,6 +42,20 @@ public final class TwoHitEnemyTest {
     private static void hit(GameScreen screen, EnemyShip enemy) throws Exception {
         bullets(screen).add(new Bullet(enemy.getPositionX(), enemy.getPositionY(), -4));
         call(screen, "manageCollisions");
+    }
+
+    private static void reachMainWave(GameScreen screen) throws Exception {
+        CampaignWaves waves = (CampaignWaves) get(screen, "campaignWaves");
+        while (waves.currentWave() < waves.waveCount()) {
+            while (waves.isEntering()) waves.update();
+            for (EnemyShip enemy : waves.formation()) waves.formation().destroy(enemy);
+            int previous = waves.currentWave();
+            for (int frame = 0; frame < 60 && waves.currentWave() == previous; frame++) waves.update();
+        }
+        while (waves.isEntering()) waves.update();
+        java.lang.reflect.Field formationField = GameScreen.class.getDeclaredField("enemyShipFormation");
+        formationField.setAccessible(true);
+        formationField.set(screen, waves.formation());
     }
 
     public static void main(String[] args) throws Exception {
@@ -123,6 +138,7 @@ public final class TwoHitEnemyTest {
         GameScreen screen = new GameScreen(new GameState(6, 0, 3, 0, 0, 0),
             new GameSettings(3, 2, 10, 1000, 1), false, 448, 520, 60);
         screen.initialize();
+        reachMainWave(screen);
         ((CoinDropManager) get(screen, "coinDropManager")).setDropChance(1);
         EnemyShipFormation formation = (EnemyShipFormation) get(screen, "enemyShipFormation");
         EnemyShip elite = null;
@@ -167,6 +183,7 @@ public final class TwoHitEnemyTest {
 
         // Preserve existing wide-bullet multi-target collisions, once per enemy.
         call(screen, "restartLevel");
+        reachMainWave(screen);
         formation = (EnemyShipFormation) get(screen, "enemyShipFormation");
         int left = Integer.MAX_VALUE;
         int top = Integer.MAX_VALUE;
@@ -181,6 +198,7 @@ public final class TwoHitEnemyTest {
         check(totalHealth == 1, "Wide bullet damages each overlapping enemy once");
         check(bullets(screen).isEmpty(), "Wide bullet consumed");
         call(screen, "restartLevel");
+        reachMainWave(screen);
         formation = (EnemyShipFormation) get(screen, "enemyShipFormation");
         for (EnemyShip enemy : formation) {
             hit(screen, enemy);

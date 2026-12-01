@@ -133,6 +133,108 @@ public class EnemyShipFormation implements Iterable<EnemyShip> {
 	private final int spawnHeight;
 	private final boolean partialSpawn;
 
+    /** Opt-in centered arena for independent campaign entries; legacy formation starts stay unchanged. */
+    private boolean centeredPatrol;
+    private static final int CENTERED_TOP_MARGIN = 80;
+    private static final int CENTERED_PATROL_RAISE = 36;
+    private int centeredTop, centeredBottom;
+    private int centeredLift;
+    private int centeredOffsetX, centeredOffsetY;
+    private int centeredAge;
+
+    public final void centerForEntry() {
+        int left = Integer.MAX_VALUE, right = Integer.MIN_VALUE;
+        int top = Integer.MAX_VALUE, bottom = Integer.MIN_VALUE;
+        for (EnemyShip enemy : this) {
+            left = Math.min(left, enemy.getPositionX());
+            right = Math.max(right, enemy.getPositionX() + enemy.getWidth());
+            top = Math.min(top, enemy.getPositionY());
+            bottom = Math.max(bottom, enemy.getPositionY() + enemy.getHeight());
+        }
+        if (left == Integer.MAX_VALUE) return;
+        int dx = (this.screen.getWidth() - right - left) / 2;
+        int dy = (this.screen.getHeight() - bottom - top) / 2;
+        int headroom = Math.max(0, top + dy - CENTERED_TOP_MARGIN);
+        boolean upwardRoute = isBipolarPatrol(this.movementPattern) || this.movementPattern == MovementPattern.MIXED_PATROL;
+        this.centeredLift = Math.min(CENTERED_PATROL_RAISE, upwardRoute ? headroom / 2 : headroom);
+        dy -= this.centeredLift;
+        for (EnemyShip enemy : this) enemy.move(dx, dy);
+        this.positionX += dx;
+        this.positionY += dy;
+        this.centeredTop = top + dy;
+        this.centeredBottom = bottom + dy;
+        this.centeredPatrol = true;
+    }
+
+    private static boolean isBipolarPatrol(MovementPattern pattern) {
+        return pattern == MovementPattern.ELLIPSE_PATROL || pattern == MovementPattern.FIGURE_EIGHT_PATROL
+                || pattern == MovementPattern.DIAMOND_PATROL;
+    }
+
+    private PatrolPoint centeredPoint(MovementPattern pattern, double phase) {
+        if (pattern == MovementPattern.DIAGONAL_PATROL) {
+            double diagonal = .5 * (1 - Math.cos(phase * Math.PI * 2));
+            return new PatrolPoint(diagonal, diagonal);
+        } else if (pattern == MovementPattern.RECTANGLE_PATROL || pattern == MovementPattern.CLASSIC || pattern == MovementPattern.DIAGONAL) {
+            double progress = phase * 4;
+            int leg = (int) progress;
+            double fraction = progress - leg;
+            double[] start = RECTANGLE_PATH[leg], end = RECTANGLE_PATH[leg + 1];
+            return new PatrolPoint(start[0] + (end[0] - start[0]) * fraction, start[1] + (end[1] - start[1]) * fraction);
+        } else return patrolPoint(pattern, phase);
+    }
+
+    private void advanceCenteredPatrol() {
+        int cycle = switch (this.movementPattern) {
+            case DIAGONAL_PATROL, FIGURE_EIGHT_PATROL -> 600;
+            case SERPENTINE_PATROL -> 1080;
+            case SIX_POINT_PATROL -> 540;
+            case MIXED_PATROL -> 480;
+            default -> PATROL_CYCLE_FRAMES;
+        };
+        int nextFrame = (this.patrolFrame + 1) % (cycle * (this.movementPattern == MovementPattern.MIXED_PATROL ? 3 : 1));
+        MovementPattern pattern = this.movementPattern == MovementPattern.MIXED_PATROL
+                ? MIXED_PATROL_PATTERNS[nextFrame / cycle] : this.movementPattern;
+        double phase = (double) (nextFrame % cycle) / cycle;
+        PatrolPoint point = centeredPoint(pattern, phase);
+        // Recover the previous lower endpoint, then expand upward from the raised landing.
+        int down = Math.max(0, this.screen.getHeight() - BOTTOM_MARGIN - this.centeredBottom - this.centeredLift);
+        boolean bipolar = isBipolarPatrol(pattern);
+        int previousUp = Math.max(0, this.centeredTop + this.centeredLift - CENTERED_TOP_MARGIN);
+        int travelY = bipolar ? Math.min(PATROL_HEIGHT, 2 * Math.min(previousUp, down)) : Math.min(PATROL_HEIGHT, down);
+        double vertical = bipolar
+                ? 2 * point.y() * (point.y() < 0 ? Math.min(travelY / 2.0, this.centeredTop - CENTERED_TOP_MARGIN)
+                                               : travelY / 2.0 + this.centeredLift)
+                : point.y() * (travelY + this.centeredLift);
+        double ramp = Math.min(1, ++this.centeredAge / 60.0);
+        int left = Integer.MAX_VALUE, right = Integer.MIN_VALUE;
+        for (EnemyShip enemy : this)
+            if (!enemy.isDestroyed()) {
+                left = Math.min(left, enemy.getPositionX() - this.centeredOffsetX);
+                right = Math.max(right, enemy.getPositionX() + enemy.getWidth() - this.centeredOffsetX);
+            }
+        int leftLimit = SIDE_MARGIN - left, rightLimit = this.screen.getWidth() - SIDE_MARGIN - right;
+        int x = (int) Math.round((leftLimit + (rightLimit - leftLimit) * point.x()) * ramp);
+        int y = (int) Math.round(vertical * ramp);
+        // A centered arrival starts the route smoothly instead of teleporting back to its left endpoint.
+        int stepX = Math.max(-4, Math.min(4, x - this.centeredOffsetX));
+        MovementPattern previousPattern = this.movementPattern == MovementPattern.MIXED_PATROL
+                ? MIXED_PATROL_PATTERNS[this.patrolFrame / cycle] : this.movementPattern;
+        double direction = point.x() - centeredPoint(previousPattern, (double) (this.patrolFrame % cycle) / cycle).x();
+        if (ramp >= 1) stepX = direction > 0 ? Math.max(0, stepX) : direction < 0 ? Math.min(0, stepX) : 0;
+        int nextX = this.centeredOffsetX + stepX;
+        if (ramp >= 1 && direction != 0 && (point.x() == 0 || point.x() == 1) && nextX != x) {
+            moveFormation(stepX, 0);
+            this.centeredOffsetX = nextX;
+            return;
+        }
+        int nextY = this.centeredOffsetY + Math.max(-4, Math.min(4, y - this.centeredOffsetY));
+        moveFormation(nextX - this.centeredOffsetX, nextY - this.centeredOffsetY);
+        this.centeredOffsetX = nextX;
+        this.centeredOffsetY = nextY;
+        this.patrolFrame = nextFrame;
+    }
+
 	/** Diagonal travel from the spawn position, independent of which ships remain. */
 	private int diagonalPatrolOffset;
 	private int diagonalPatrolStep = Y_SPEED;
@@ -314,6 +416,7 @@ public class EnemyShipFormation implements Iterable<EnemyShip> {
 			return;
 		}
 		cleanUp();
+        if (this.centeredPatrol) { advanceCenteredPatrol(); return; }
 		switch (this.movementPattern) {
 		case DIAMOND_PATROL:
 		case RECTANGLE_PATROL:

@@ -1,4 +1,5 @@
 import engine.Cooldown;
+import engine.CampaignWaves;
 import engine.Core;
 import engine.GameSettings;
 import engine.GameSettings.MovementPattern;
@@ -448,13 +449,30 @@ public final class CampaignMovementTest {
         check(progress(actual).equals(progress(reference)), "Resume continues at the next route phase");
     }
 
+    private static void reachMainWave(GameScreen game) throws Exception {
+        CampaignWaves waves = (CampaignWaves) get(game, "campaignWaves");
+        while (waves.currentWave() < waves.waveCount()) {
+            while (waves.isEntering()) waves.update();
+            for (EnemyShip enemy : waves.formation())
+                if (!enemy.isDestroyed()) waves.formation().destroy(enemy);
+            int previous = waves.currentWave();
+            for (int frame = 0; frame < 60 && waves.currentWave() == previous; frame++) waves.update();
+            check(waves.currentWave() != previous, "A cleared scout wave advances to the next independent formation");
+        }
+        while (waves.isEntering()) waves.update();
+        field(GameScreen.class, "enemyShipFormation").set(game, waves.formation());
+    }
+
     @SuppressWarnings("unchecked")
     private static void screenLifecycle(int stage) throws Exception {
+        ItemSystem.forLevel(1);
         GameScreen game = new GameScreen(new GameState(stage, 0, 3, 0, 0, 0),
                 settings(stage), false, WIDTH, HEIGHT, 60);
         game.initialize();
+        reachMainWave(game);
         EnemyShipFormation actual = (EnemyShipFormation) get(game, "enemyShipFormation");
         EnemyShipFormation reference = formation(stage, WIDTH, HEIGHT);
+        reference.centerForEntry();
         Map<EnemyShip, Position> starts = positions(actual);
         Map<EnemyShip, Position> referenceStarts = positions(reference);
         field(Cooldown.class, "time").setLong(field(Screen.class, "inputDelay").get(game), 0);
@@ -526,6 +544,7 @@ public final class CampaignMovementTest {
         }
 
         call(game, "restartLevel");
+        reachMainWave(game);
         EnemyShipFormation restarted = (EnemyShipFormation) get(game, "enemyShipFormation");
         check(restarted != actual && positions(restarted).size() == starts.size(),
                 "Restart rebuilds the original formation");
@@ -625,6 +644,7 @@ public final class CampaignMovementTest {
             GameScreen game = new GameScreen(new GameState(stage, 0, 3, 0, 0, 0),
                     settings(stage), false, WIDTH, HEIGHT, 60);
             game.initialize();
+            reachMainWave(game);
             field(Cooldown.class, "time").setLong(field(Screen.class, "inputDelay").get(game), 0);
             call(game, "draw");
             BufferedImage image = (BufferedImage) field(engine.DrawManager.class, "backBuffer").get(null);

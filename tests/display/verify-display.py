@@ -20,6 +20,7 @@ REGRESSION = [
     "engine.EntryGateChecks", "engine.RunTest", "engine.EndlessUiChecks",
     "engine.ConnectedSystemsChecks", "engine.ShopEffectsChecks", "engine.RewardItemsTest",
     "engine.PatternChecks", "screen.StartupAnimationTest",
+    "CampaignWavesTest",
 ]
 NATIVE = ["engine.FocusInputChecks", "engine.NativeWindowChecks", "engine.DisplayChecks"]
 
@@ -54,6 +55,7 @@ def main():
             tests += sorted((ROOT / "tests/endless").glob("*.java"))
             tests += sorted((ROOT / "tests/startup").glob("*.java"))
             tests += [ROOT / "tests" / (name + ".java") for name in REGRESSION[:4]]
+            tests += [ROOT / "tests/CampaignWavesTest.java"]
         for name, destination, files in (("production", production, sources), ("tests", all_classes, sources + tests)):
             destination.mkdir()
             arguments = runtime / (name + ".args")

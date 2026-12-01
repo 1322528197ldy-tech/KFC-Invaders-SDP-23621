@@ -449,11 +449,25 @@ public final class DrawManager {
 		for (int i = 0; i < image.length; i++)
 			for (int j = 0; j < image[i].length; j++)
 				if (image[i][j])
-					backBufferGraphics.drawRect(
+					backBufferGraphics.fillRect(
 							positionX + i * 2,
 							positionY + j * 2,
-							1, 1);
+							2, 2);
 	}
+    /** Top-entry enemies pass behind the HUD, without painting over its text or separator. */
+    public void drawCampaignFormation(Screen screen, entity.EnemyShipFormation formation) {
+        Graphics previous = backBufferGraphics;
+        Graphics clipped = previous.create();
+        try {
+            clipped.clipRect(0, 80, screen.getWidth(), screen.getHeight() - 80);
+            backBufferGraphics = clipped;
+            formation.draw();
+        } finally {
+            backBufferGraphics = previous;
+            clipped.dispose();
+        }
+    }
+
 	/**
 	 * Draws regular text at an exact position, left aligned.
 	 *

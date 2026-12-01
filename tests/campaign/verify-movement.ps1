@@ -27,9 +27,9 @@ try {
     $compileArguments = @('-J-Duser.language=en', '--release', '17', '-encoding', 'UTF-8', '-d', $classPath)
     Invoke-JavaTool 'javac' ($compileArguments + $productionSources) (Join-Path $verificationPath 'production-compile.log')
     $testArguments = @('-J-Duser.language=en', '--release', '17', '-encoding', 'UTF-8', '-cp', "$classPath;res",
-        '-d', $classPath, 'tests/CampaignMovementTest.java', 'tests/TwoHitEnemyTest.java')
+        '-d', $classPath, 'tests/CampaignMovementTest.java', 'tests/CampaignWavesTest.java', 'tests/TwoHitEnemyTest.java')
     Invoke-JavaTool 'javac' $testArguments (Join-Path $verificationPath 'test-compile.log')
-    foreach ($suite in @('CampaignMovementTest', 'TwoHitEnemyTest')) {
+    foreach ($suite in @('CampaignMovementTest', 'CampaignWavesTest', 'TwoHitEnemyTest')) {
         $suitePath = Join-Path $verificationPath $suite
         New-Item -ItemType Directory -Force -Path $suitePath | Out-Null
         Copy-Item -LiteralPath $classPath -Destination $suitePath -Recurse
