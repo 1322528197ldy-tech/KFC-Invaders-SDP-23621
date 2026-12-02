@@ -153,6 +153,45 @@ public final class DisplayChecks {
         return bands;
     }
 
+    private static void titleFooterClearance(Frame frame) throws Exception {
+        var previousLanguage = I18n.language();
+        var previousMode = WindowSettings.mode();
+        var draw = Core.getDrawManager();
+        var buffer = field(DrawManager.class, "backBuffer");
+        try {
+            for (var mode : WindowSettings.Mode.values()) {
+                frame.applyWindowMode(mode);
+                for (var language : I18n.Language.values()) {
+                    I18n.setLanguage(language);
+                    var title = new screen.TitleScreen(WIDTH, HEIGHT, 60);
+                    draw.initDrawing(title);
+                    EndlessMode.drawEntry(title);
+                    var image = (BufferedImage) buffer.get(null);
+                    int lastMenuRow = inkEdge(image, false);
+                    draw.initDrawing(title);
+                    draw.drawKeyHints(title, "w+s/arrows move, space select, esc exit");
+                    int firstHintRow = inkEdge(image, true);
+                    check(lastMenuRow >= 0 && firstHintRow > lastMenuRow + 2
+                            && inkEdge(image, false) < image.getHeight() - 1,
+                            "Title menu and footer need separate space: " + mode + " / " + language);
+                }
+            }
+        } finally {
+            I18n.setLanguage(previousLanguage);
+            frame.applyWindowMode(previousMode);
+        }
+    }
+
+    private static int inkEdge(BufferedImage image, boolean fromTop) {
+        for (int offset = 0; offset < image.getHeight(); offset++) {
+            int y = fromTop ? offset : image.getHeight() - 1 - offset;
+            for (int x = 0; x < image.getWidth(); x++) {
+                if ((image.getRGB(x, y) & 0xffffff) != 0) return y;
+            }
+        }
+        return -1;
+    }
+
     private static void nativeWindow(Path screenshots) throws Exception {
         Frame[] window = new Frame[1];
         EventQueue.invokeAndWait(() -> {
@@ -163,6 +202,7 @@ public final class DisplayChecks {
         try {
             frame.applyWindowMode(WindowSettings.Mode.LARGE);
             Core.getDrawManager().setFrame(frame);
+            titleFooterClearance(frame);
             Canvas surface = (Canvas) field(Frame.class, "surface").get(frame);
             var transform = surface.getGraphicsConfiguration().getDefaultTransform();
             System.out.printf(Locale.ROOT, "Desktop scaling: %.0f%%%n", transform.getScaleX() * 100);
