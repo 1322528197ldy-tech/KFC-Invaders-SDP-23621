@@ -980,9 +980,13 @@ public final class EndlessMode extends Screen {
             ship.setPositionX((int)player.x);ship.setPositionY((int)player.y);
             ship.setItemBonuses(mods.fireRateBonus,mods.bulletSpeedBonus);
             List<Bullet> volley=SharedAccess.volley(ship);
+            // Extra projectiles form layers; center the layers on the ship instead of stacking them to the right.
+            int layers=(projectiles+volley.size()-1)/volley.size();
+            int firstOffset=-(layers-1)*10/2;
             for(int i=0;i<projectiles;i++) {
                 Bullet model=volley.get(i%volley.size());
-                Body shot=new Body(model.getPositionX()+(i/volley.size())*10,
+                int offset=firstOffset+(i/volley.size())*10;
+                Body shot=new Body(model.getPositionX()+offset,
                         model.getPositionY(),model.getWidth(),model.getHeight(),false);
                 shot.vy=model.getSpeed()*60.0;shot.damage=damage;shot.entity=model;
                 shots.add(shot);
