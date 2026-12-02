@@ -21,6 +21,7 @@ import screen.MenuItem;
 import screen.Screen;
 import screen.Starfield;
 import screen.StartupScreen;
+import screen.TitleScreen;
 import entity.Boss;
 import entity.Coin;
 import entity.DiamondDrop;
@@ -1260,7 +1261,8 @@ public final class DrawManager {
 		backBufferGraphics.setColor(Color.GRAY);
 		int lineHeight = fontRegularMetrics.getHeight();
 		int lineSpacing = lineHeight + 6;
-		int baseline = screen.getHeight() - lineHeight * 2 - (hints.length - 1) * lineSpacing;
+		int bottomMargin = screen instanceof TitleScreen ? fontRegularMetrics.getDescent() + 8 : lineHeight * 2;
+		int baseline = screen.getHeight() - bottomMargin - (hints.length - 1) * lineSpacing;
 		for (String hint : hints) {
 			drawCenteredRegularString(screen, hint, baseline);
 			baseline += lineSpacing;
