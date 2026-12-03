@@ -3,13 +3,17 @@ package engine;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
+import endless.GameplaySession;
+import entity.Ship.ShipType;
 import screen.EndlessMode.Run;
 import screen.EndlessMode.Records;
 import screen.EndlessMode.Run.Body;
 import screen.EndlessMode.Run.Phase;
+import shop.Skin;
 
 /** Dependency-free regression checks for the removable endless add-on. */
 public final class RunTest {
@@ -17,6 +21,7 @@ public final class RunTest {
 
     public static void main(String[] args) throws Exception {
         countdownAndPause();
+        volleySpread();
         scoringAndDifficulty();
         bossTriggersAndRewards();
         bossRuleOption();
@@ -75,6 +80,32 @@ public final class RunTest {
         run.togglePause();
         run.update(0.05, 1, false);
         check(run.getPlayer().x > x, "Resume works");
+    }
+    /** KAN-31: every volley is centered on the ship, for odd and even projectile counts. */
+    private static void volleySpread() throws Exception {
+        checkVolley(ShipType.STANDARD, 1, 0);
+        checkVolley(ShipType.STANDARD, 2, -5, 5);
+        checkVolley(ShipType.STANDARD, 3, -10, 0, 10);
+        checkVolley(ShipType.STANDARD, 4, -15, -5, 5, 15);
+        checkVolley(ShipType.STANDARD, 5, -20, -10, 0, 10, 20);
+        checkVolley(ShipType.TWO_WAY, 2, -8, 8);
+        checkVolley(ShipType.TWO_WAY, 3, -10, 0, 10);
+        checkVolley(ShipType.TWO_WAY, 4, -15, -5, 5, 15);
+        checkVolley(ShipType.TWO_WAY, 5, -20, -10, 0, 10, 20);
+    }
+    /** Fires one real volley and compares the shot centers, relative to the ship center. */
+    private static void checkVolley(ShipType type, int projectiles, double... expected) throws Exception {
+        Random random = new Random(42);
+        Run run = new Run(432, 497, random, GameplaySession.isolated(type, Skin.CLASSIC, null, random));
+        set(run, "phase", Phase.PLAYING);
+        set(run, "projectiles", projectiles);
+        run.update(0.01, 0, true);
+        Body player = run.getPlayer();
+        double center = player.x + player.width / 2.0;
+        double[] offsets = run.getShots().stream().filter(run::isPlayerShot)
+                .mapToDouble(shot -> shot.x + shot.width / 2.0 - center).sorted().toArray();
+        check(Arrays.equals(offsets, expected), type + " with " + projectiles
+                + " projectiles is centered: " + Arrays.toString(offsets));
     }
     private static void scoringAndDifficulty() throws Exception {
         Run run = active();
