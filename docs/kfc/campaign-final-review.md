@@ -113,3 +113,26 @@ The screenshot below renders the actual GameScreen, with no native window opened
 Human difficulty/equipment playtesting remains separate review work.
 
 ![Independent campaign waves and top entry](screenshots/campaign-wave-entry.png)
+
+
+## December 3 review follow up
+
+The [review reply](https://github.com/1322528197ldy-tech/KFC-Invaders-SDP-23621/pull/48#issuecomment-7371559588)
+confirms the intended label sequence: the opening countdown introduces wave 1,
+and only the breaks before waves 2/3 show the upcoming wave label. No new banner
+or gameplay change is needed for that clarification.
+
+Donghee's [review on fedc1bd](https://github.com/1322528197ldy-tech/KFC-Invaders-SDP-23621/pull/48#pullrequestreview-6151117230)
+reports manual stages 1–9, English/Korean/Chinese labels and Endless to wave 33.
+Yoonsoo also reran the focused suites and reported the wave counts and transitions
+passing. These are attributed teammate checks, separate from the automated probe.
+
+On December 3, KAN-13 and subtasks KAN-14–17 moved to In Review, with the PR link,
+exact gameplay commit and lifecycle/count evidence recorded on the task. The
+feature is submitted for review; final balance and release sign-off remain pending.
+
+The [automated balance comparison](campaign-balance-review.md) adds 48 isolated
+trials and identifies stage 7 as the next pacing-review priority. It uses a
+state-aware bot in a disposable instrumented build. Gameplay source/settings
+remain at the reviewed fedc1bd version. [Presentation notes](campaign-presentation-notes.md)
+provide the feature summary, demonstrations and evidence links for KAN-30.

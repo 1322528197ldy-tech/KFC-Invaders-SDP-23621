@@ -81,26 +81,16 @@ From the repository root, with JDK 17 or later on PATH, run:
 powershell -ExecutionPolicy Bypass -File tests/campaign/verify-movement.ps1
 ```
 
-The script compiles production code and the three selected suites, runs with an
+The script compiles production code and the four selected suites, runs with an
 offscreen renderer, and prints `PASS:` results. Build output, logs, and disposable
 save files stay in a new `bin/campaign-check-*` directory. Player saves are not used.
 The test renderer follows the existing Endless checks' `Unsafe` adapter and needs
 no additional libraries or visible window.
 
-On Linux/macOS, the same suites can be run with:
+The same focused set can also be run through the packaged runner on JDK17+:
 
 ```sh
-check_dir="$(mktemp -d)"
-mkdir -p "$check_dir/classes"
-find src -name '*.java' > "$check_dir/sources.txt"
-javac --release 17 -encoding UTF-8 -d "$check_dir/classes" @"$check_dir/sources.txt"
-javac --release 17 -encoding UTF-8 -cp "$check_dir/classes:res" \
-  -d "$check_dir/classes" tests/CampaignMovementTest.java tests/CampaignWavesTest.java tests/TwoHitEnemyTest.java
-for suite in CampaignMovementTest CampaignWavesTest TwoHitEnemyTest; do
-  mkdir -p "$check_dir/$suite"
-  cp -R "$check_dir/classes" "$check_dir/$suite/classes"
-  java -Djava.awt.headless=true -cp "$check_dir/$suite/classes:res" "$suite" || exit 1
-done
+python tests/display/verify-display.py --suite CampaignMovementTest --suite CampaignWavesTest --suite TwoHitEnemyTest --suite KfcProgressionChecks
 ```
 
 `CampaignMovementTest` checks the retained PR46 main encounter:
@@ -148,3 +138,14 @@ that early clears do not finish the stage; stages 5/10 verify their bosses.
 The packaged full runner also includes this progression fixture (23 suites).
 `KfcBossChecks` and CI changes remain in the separate PR47.
 For count and integration evidence, see [the campaign final review](../../docs/kfc/campaign-final-review.md).
+
+
+## Automated late stage comparison
+
+[The balance review](../../docs/kfc/campaign-balance-review.md) records 48
+instrumented automated-player trials comparing PR46 and PR48 on stages 6–9,
+with fixed ship/equipment and separate item policies. The probe, its disposable
+clock/random instrumentation, raw data and limits are documented there. It is
+separate from the regression runner and does not establish human balance approval.
+[Presentation notes](../../docs/kfc/campaign-presentation-notes.md) collect the
+feature demonstration, review links and KAN-30 contribution evidence.
