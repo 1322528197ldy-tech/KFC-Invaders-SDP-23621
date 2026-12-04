@@ -123,6 +123,16 @@ public final class EffectIntegrationTest {
         check(ship.getType() == ShipType.BIG_BULLET && ship.getSpriteType() == shape.getSprite(), "Game keeps ship and look");
         check((Boolean)get(game,"cometTrailOn") && (Boolean)get(game,"lightningOn")
                 && get(game,"ghostTrail") != null && get(game,"warpIn") != null, "Four effects initialized with A1 loadout");
+        // Two-hit enemies belong to the unchanged main encounter, after the scout waves.
+        CampaignWaves waves = (CampaignWaves)get(game,"campaignWaves");
+        while (waves.currentWave() < waves.waveCount()) {
+            while (waves.isEntering()) waves.update();
+            for (EnemyShip enemy : waves.formation()) waves.formation().destroy(enemy);
+            int previous = waves.currentWave();
+            while (waves.currentWave() == previous) waves.update();
+        }
+        while (waves.isEntering()) waves.update();
+        field(GameScreen.class,"enemyShipFormation").set(game,waves.formation());
         EnemyShipFormation formation = (EnemyShipFormation)get(game,"enemyShipFormation");
         EnemyShip elite = null;
         for (EnemyShip enemy : formation) if(enemy.getHealth() == 2) {elite=enemy; break;}

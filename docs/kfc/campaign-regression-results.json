@@ -1,0 +1,94 @@
+[
+  {
+    "suite": "screen.CountdownQuitChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.EndlessQuitPhaseChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.PlayInputChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.EscapeResponseChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.MenuResponseChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.NavigationChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.GameplaySizeChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.DisplaySizeChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.WindowPolishChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "CampaignMovementTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "TwoHitEnemyTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "FinalBossAttackTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "EffectIntegrationTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.EntryGateChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.RunTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.EndlessUiChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.ConnectedSystemsChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.ShopEffectsChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.RewardItemsTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "engine.PatternChecks",
+    "exit_code": 0
+  },
+  {
+    "suite": "screen.StartupAnimationTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "CampaignWavesTest",
+    "exit_code": 0
+  },
+  {
+    "suite": "KfcProgressionChecks",
+    "exit_code": 0
+  }
+]

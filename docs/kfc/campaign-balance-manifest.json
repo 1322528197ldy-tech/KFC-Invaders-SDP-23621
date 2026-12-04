@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-03",
+  "type": "instrumented automated player; not human difficulty approval",
+  "jdk": "OpenJDK 21.0.10; javac --release 17",
+  "screen": [
+    432,
+    497
+  ],
+  "fps": 60,
+  "initial_lives": 3,
+  "ship": "STANDARD",
+  "equipment": null,
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "limit_seconds": 240,
+  "trials": 48,
+  "clears": 48,
+  "lives_lost": 0,
+  "builds": [
+    {
+      "ref": "17027061bd61923aa98c573d885311a95fb68717",
+      "sha": "17027061bd61923aa98c573d885311a95fb68717",
+      "source_sha256": "85dd04cf51579992f135faa3da1bce9dba7c00aa79c0f5cd1117a2b25a021243",
+      "instrumented_files": [
+        "src/endless/SharedAccess.java",
+        "src/endless/ShopEffects.java",
+        "src/engine/BulletTrail.java",
+        "src/engine/CoinDropManager.java",
+        "src/engine/Cooldown.java",
+        "src/engine/DamageDimEffect.java",
+        "src/engine/DrawManager.java",
+        "src/engine/GhostTrail.java",
+        "src/engine/GlitchEffect.java",
+        "src/engine/LightningChain.java",
+        "src/engine/MeteorManager.java",
+        "src/engine/MeteorSpawner.java",
+        "src/engine/PointsEffect.java",
+        "src/engine/ScreenShake.java",
+        "src/engine/WarpIn.java",
+        "src/engine/soundEngine/MenuSounds.java",
+        "src/entity/DiamondDrop.java",
+        "src/entity/EnemyShip.java",
+        "src/entity/EnemyShipFormation.java",
+        "src/entity/FinalBoss.java",
+        "src/entity/Meteor.java",
+        "src/entity/Particle.java",
+        "src/item/ItemSystem.java",
+        "src/screen/EndlessMode.java",
+        "src/screen/GameScreen.java",
+        "src/screen/Screen.java",
+        "src/screen/ShipSelectScreen.java",
+        "src/screen/ShopScreen.java",
+        "src/screen/Starfield.java",
+        "src/shop/Skin.java"
+      ]
+    },
+    {
+      "ref": "fedc1bdf58d3a06cc5762a64c54538ab19930079",
+      "sha": "fedc1bdf58d3a06cc5762a64c54538ab19930079",
+      "source_sha256": "2c8a0f76c0476eed2ee49f84f58e43f63351d407bc861712ba89fbfe9f792d54",
+      "instrumented_files": [
+        "src/endless/SharedAccess.java",
+        "src/endless/ShopEffects.java",
+        "src/engine/BulletTrail.java",
+        "src/engine/CoinDropManager.java",
+        "src/engine/Cooldown.java",
+        "src/engine/DamageDimEffect.java",
+        "src/engine/DrawManager.java",
+        "src/engine/GhostTrail.java",
+        "src/engine/GlitchEffect.java",
+        "src/engine/LightningChain.java",
+        "src/engine/MeteorManager.java",
+        "src/engine/MeteorSpawner.java",
+        "src/engine/PointsEffect.java",
+        "src/engine/ScreenShake.java",
+        "src/engine/WarpIn.java",
+        "src/engine/soundEngine/MenuSounds.java",
+        "src/entity/DiamondDrop.java",
+        "src/entity/EnemyShip.java",
+        "src/entity/EnemyShipFormation.java",
+        "src/entity/FinalBoss.java",
+        "src/entity/Meteor.java",
+        "src/entity/Particle.java",
+        "src/item/ItemSystem.java",
+        "src/screen/EndlessMode.java",
+        "src/screen/GameScreen.java",
+        "src/screen/Screen.java",
+        "src/screen/ShipSelectScreen.java",
+        "src/screen/ShopScreen.java",
+        "src/screen/Starfield.java",
+        "src/shop/Skin.java"
+      ]
+    }
+  ],
+  "repeat_checks": [
+    {
+      "sha": "17027061bd61923aa98c573d885311a95fb68717",
+      "stage": 9,
+      "seed": 11,
+      "use_slots": false,
+      "identical_result": true
+    },
+    {
+      "sha": "fedc1bdf58d3a06cc5762a64c54538ab19930079",
+      "stage": 9,
+      "seed": 11,
+      "use_slots": false,
+      "identical_result": true
+    }
+  ],
+  "harness_sha256": {
+    "tests/campaign/CampaignBalanceProbe.java": "9b739475c3aeac7be35baaa7eb58002f468f808c674ba78a6d3540c05ed5c99d",
+    "tests/campaign/probe/SimClock.java": "87cde398cf72ac43dada9a5d7d4bd5b2dbb915e5b3b9930649c5bccdf4fe4cc3",
+    "tests/campaign/balance_probe.py": "f25c854edc6a76ac62a9c1cf8f41a03b2d1957cb8b27a3267005435ea8cd1502"
+  }
+}
