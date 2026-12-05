@@ -16,6 +16,8 @@ import java.util.Set;
 import engine.soundEngine.Sound;
 import engine.soundEngine.SoundManager;
 import engine.CoinDropManager;
+import engine.CampaignWaves;
+import engine.I18n;
 import engine.Cooldown;
 import engine.Core;
 import engine.DrawManager;
@@ -167,6 +169,7 @@ public class GameScreen extends Screen {
 	private int level;
 	/** Formation of enemy ships. */
 	private EnemyShipFormation enemyShipFormation;
+	private CampaignWaves campaignWaves;
 	/** Player's ship. */
 	private Ship ship;
 	/** Warp In effect, null if not bought. AUTHORED BY: VFX TEAM (Effection) */
@@ -368,13 +371,16 @@ public class GameScreen extends Screen {
 				Core.getSelectedShipType());
 
 		// Distinct mid-boss and final boss encounters.
+		this.midBoss = null;
+		this.enemyShipFormation = null;
+		this.campaignWaves = null;
 		if (this.level == 5 || this.level == 10) {
 			this.midBoss = this.level == 5
 					? new MidBoss(this.width / 2 - 16, 60, DrawManager.SpriteType.MidBoss1)
 					: new FinalBoss(this.width / 2 - 24, 60, DrawManager.SpriteType.FinalBoss1);
 		} else {
-			this.enemyShipFormation = new EnemyShipFormation(this.gameSettings);
-			this.enemyShipFormation.attach(this);
+			this.campaignWaves = new CampaignWaves(this.level, this.gameSettings, this, this.fps);
+			this.enemyShipFormation = this.campaignWaves.formation();
 		}
 		// Skin chosen in Customize (GoG - Currency System).
 		this.skin = PurchaseManager.getInstance().getSelectedSkin();
@@ -601,10 +607,13 @@ public class GameScreen extends Screen {
 						this.ship.getPositionY() + this.ship.getHeight() / 2);
 				this.midBoss.shoot(this.bullets, this.gameSettings);
 			} else {
-				if (!this.items.enemiesFrozen())
-					this.enemyShipFormation.update();
-				this.enemyShipFormation.shoot(this.bullets);
-				this.meteors.trySpawn(this.enemyShipFormation, this.ship); // VFX meteor needs a normal formation.
+				if (!this.items.enemiesFrozen() && this.lives > 0 && !this.ship.isDestroyed())
+					this.campaignWaves.update();
+				this.enemyShipFormation = this.campaignWaves.formation();
+				if (this.campaignWaves.canFight()) {
+					this.enemyShipFormation.shoot(this.bullets);
+					this.meteors.trySpawn(this.enemyShipFormation, this.ship);
+				}
 			}
 			updateLowHealthEffect();
 			this.ship.setBlinking(this.lowHealthActive);
@@ -615,6 +624,13 @@ public class GameScreen extends Screen {
 				&& !this.levelFinished && this.lives > 0
 				&& !this.ship.isDestroyed());
 		manageCollisions();
+		if (this.campaignWaves != null && this.campaignWaves.isWaiting()) {
+			Set<Bullet> incoming = new HashSet<>();
+			for (Bullet bullet : this.bullets)
+				if (bullet.getSpeed() > 0) incoming.add(bullet);
+			this.bullets.removeAll(incoming);
+			BulletPool.recycle(incoming);
+		}
 		showScoreBoostPopups(); // Item System (Team CS)
 		cleanBullets();
 		updateParticles(); // AUTHORED BY: VFX TEAM (Effection)
@@ -634,7 +650,7 @@ public class GameScreen extends Screen {
 		}
 
 		boolean isCleared = this.midBoss != null
-				? this.midBoss.isDestroyed() : this.enemyShipFormation.isEmpty();
+				? this.midBoss.isDestroyed() : this.campaignWaves.isComplete();
 		if ((isCleared || this.lives == 0)
 				&& !this.levelFinished) {
 			this.levelFinished = true;
@@ -1018,7 +1034,7 @@ public class GameScreen extends Screen {
 							this.midBoss.getPositionX(), this.midBoss.getPositionY());
 				this.midBoss.drawWarnings(drawManager);
 			} else {
-				this.enemyShipFormation.draw();
+				drawManager.drawCampaignFormation(this, this.enemyShipFormation);
 			}
 
 			// Hit sparkles move with the game world.
@@ -1070,6 +1086,9 @@ public class GameScreen extends Screen {
 		// Boss health bar: fixed overlay a row below the item HUD slots
 		// (y 43-59, Team CS), so the two never collide.
 		drawManager.drawBossHealthBar(this, this.midBoss, 64);
+		if (this.campaignWaves != null && this.campaignWaves.isWaiting() && this.lives > 0)
+			drawManager.drawRegularString(I18n.format("WAVE %d", this.campaignWaves.currentWave() + 1),
+					12, 76, Color.CYAN);
 		// Low-health glitch (covers game + HUD). AUTHORED BY: VFX TEAM (Effection)
 		this.glitch.setEnabled(this.lowHealthActive && !this.levelFinished);
 		drawManager.drawGlitch(this, this.glitch);

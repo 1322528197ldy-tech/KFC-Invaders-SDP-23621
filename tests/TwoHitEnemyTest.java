@@ -1,3 +1,4 @@
+import engine.CampaignWaves;
 import java.awt.Color;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -43,6 +44,20 @@ public final class TwoHitEnemyTest {
         call(screen, "manageCollisions");
     }
 
+    private static void reachMainWave(GameScreen screen) throws Exception {
+        CampaignWaves waves = (CampaignWaves) get(screen, "campaignWaves");
+        while (waves.currentWave() < waves.waveCount()) {
+            while (waves.isEntering()) waves.update();
+            for (EnemyShip enemy : waves.formation()) waves.formation().destroy(enemy);
+            int previous = waves.currentWave();
+            for (int frame = 0; frame < 60 && waves.currentWave() == previous; frame++) waves.update();
+        }
+        while (waves.isEntering()) waves.update();
+        java.lang.reflect.Field formationField = GameScreen.class.getDeclaredField("enemyShipFormation");
+        formationField.setAccessible(true);
+        formationField.set(screen, waves.formation());
+    }
+
     public static void main(String[] args) throws Exception {
         Core.getLogger().setUseParentHandlers(false);
         for (int level = 1; level <= 10; level++) {
@@ -66,12 +81,11 @@ public final class TwoHitEnemyTest {
                 if (enemy.getHealth() == 2) elites++;
                 else ordinary++;
             }
-            check(elites == (level == 6 ? 4 : level == 9 ? 7 : 0),
+            check(elites == switch (level) { case 6 -> 2; case 7 -> 4; case 8, 9 -> 8; default -> 0; },
                 "Stage placement " + level);
-            check(ordinary + elites == settings.getFormationWidth()
-                * settings.getFormationHeight(), "Formation size " + level);
+            check(ordinary + elites == settings.getEnemyCount(), "Formation size " + level);
         }
-        for (int level : new int[] {6, 9}) {
+        for (int level : new int[] {6, 7, 8, 9}) {
             Field field = Core.class.getDeclaredField("SETTINGS_LEVEL_" + level);
             field.setAccessible(true);
             GameSettings settings = (GameSettings) field.get(null);
@@ -86,10 +100,11 @@ public final class TwoHitEnemyTest {
                         layout.append(enemy.getPositionX()).append(',')
                             .append(enemy.getPositionY()).append(';');
                         upperRowElite |= enemy.getPositionY()
-                            < 100 + 40 * (settings.getFormationHeight() - 1);
+                            < 100 + (level >= 7 ? 32 : 40) * (settings.getFormationHeight() - 1)
+                                + (level == 6 ? 32 : 0);
                     }
                 }
-                check(elites == (level == 6 ? 4 : 7), "Exact random count " + level);
+                check(elites == settings.getTwoHitEnemyCount(), "Exact random count " + level);
                 layouts.add(layout.toString());
             }
             check(layouts.size() > 1, "Layouts vary across starts " + level);
@@ -123,6 +138,7 @@ public final class TwoHitEnemyTest {
         GameScreen screen = new GameScreen(new GameState(6, 0, 3, 0, 0, 0),
             new GameSettings(3, 2, 10, 1000, 1), false, 448, 520, 60);
         screen.initialize();
+        reachMainWave(screen);
         ((CoinDropManager) get(screen, "coinDropManager")).setDropChance(1);
         EnemyShipFormation formation = (EnemyShipFormation) get(screen, "enemyShipFormation");
         EnemyShip elite = null;
@@ -167,6 +183,7 @@ public final class TwoHitEnemyTest {
 
         // Preserve existing wide-bullet multi-target collisions, once per enemy.
         call(screen, "restartLevel");
+        reachMainWave(screen);
         formation = (EnemyShipFormation) get(screen, "enemyShipFormation");
         int left = Integer.MAX_VALUE;
         int top = Integer.MAX_VALUE;
@@ -181,6 +198,7 @@ public final class TwoHitEnemyTest {
         check(totalHealth == 1, "Wide bullet damages each overlapping enemy once");
         check(bullets(screen).isEmpty(), "Wide bullet consumed");
         call(screen, "restartLevel");
+        reachMainWave(screen);
         formation = (EnemyShipFormation) get(screen, "enemyShipFormation");
         for (EnemyShip enemy : formation) {
             hit(screen, enemy);

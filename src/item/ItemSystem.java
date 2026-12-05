@@ -269,7 +269,7 @@ public final class ItemSystem {
         double floorY = ship.getPositionY() + ship.getHeight();
         LevelRules rules = new LevelRules("level-" + level, 0, screenWidth, PLAY_AREA_TOP, floorY,
             balance.fallSpeed, balance.dropWidth, balance.dropHeight, balance.groundLifetimeMillis,
-            dropRules());
+            dropRules(level));
         manager.beginLevel(rules, lifePort);
         lastUpdateNanos = -1;
         logger.info("Item system started level " + level + ".");
@@ -485,13 +485,16 @@ public final class ItemSystem {
         return bounds == null ? "" : " at (" + (int) bounds.x + ", " + (int) bounds.y + ")";
     }
 
-    private Map<DropSource, DropRule> dropRules() {
+    private Map<DropSource, DropRule> dropRules(int level) {
+        // Campaign-only adjustment; Endless begins its native item bridge at level 1.
+        // Retain the configured item mix, stack decay and special-enemy supplies.
+        double regularProbability = balance.regularDropProbability * (level == 8 ? 2.0 / 3.0 : 1.0);
         Map<String, Double> weights = balance.dropWeights;
         Map<String, Double> decay = new java.util.LinkedHashMap<String, Double>();
         decay.put("rapid_fire", balance.rapidFireDropDecay);
         decay.put("bullet_speed", balance.bulletSpeedDropDecay);
         Map<DropSource, DropRule> rules = new EnumMap<DropSource, DropRule>(DropSource.class);
-        rules.put(DropSource.REGULAR_ENEMY, new DropRule(balance.regularDropProbability, weights, decay));
+        rules.put(DropSource.REGULAR_ENEMY, new DropRule(regularProbability, weights, decay));
         rules.put(DropSource.SPECIAL_ENEMY, new DropRule(balance.specialDropProbability, weights, decay));
         return rules;
     }
