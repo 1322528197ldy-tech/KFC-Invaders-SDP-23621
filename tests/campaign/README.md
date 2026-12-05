@@ -6,14 +6,14 @@ These checks exercise ordinary campaign stages 1-4 and 6-9.
 
 | Stage | Enemies | Layout | Firing sequence | Configured interval (ms) |
 | --- | --- | --- | --- | --- |
-| 1 | 15 | Grid | Random exposed column | 3200 |
-| 2 | 20 | Descending staircase | Random exposed column | 2800 |
-| 3 | 20 | Two separated wings | Left wing, right wing | 2200 |
-| 4 | 30 | Forward center with recessed wings | Center, wings | 1750 |
-| 6 | 24 | Three stepped squads | Left to right | 900 |
-| 7 | 28 | Hollow rectangular frame | Outer columns inward | 750 |
-| 8 | 28 | Thick cross | Center columns outward | 550 |
-| 9 | 33 | Crossing diagonal ranks | Sweep, alternate wings, center/wings with each route | 500 |
+| 1 | 15 | Grid | Random exposed column | 2000 |
+| 2 | 20 | Descending staircase | Random exposed column | 2500 |
+| 3 | 20 | Two separated wings | Left wing, right wing | 1500 |
+| 4 | 30 | Forward center with recessed wings | Center, wings | 1100 |
+| 6 | 24 | Three stepped squads | Left to right | 750 |
+| 7 | 28 | Hollow rectangular frame | Outer columns inward | 625 |
+| 8 | 28 | Thick cross | Center columns outward | 500 |
+| 9 | 33 | Crossing diagonal ranks | Sweep, alternate wings, center/wings with each route | 475 |
 
 Each firing turn emits one straight bullet from an exposed enemy. Empty groups
 are skipped immediately while surviving enemies retain their original group.
@@ -23,7 +23,7 @@ between rapid fire and long gaps. Stages 1-2 retain their variable random-column
 shots. Two-hit enemy counts for stages 6-9 are 2, 4, 8 and 8; their total health
 budgets are 26, 32, 36 and 41. Stage 6's serpentine cycle takes 1080 updates
 (18 seconds at 60 Hz) to provide a gentler introduction to late campaigns.
-The December 5 calibration changes only stages 1-4/8; see
+The December 5 calibration preserves stages 1-4 and strengthens only stages 6-9; see
 [the exact delta and verification](../../docs/kfc/final-balance-dec05.md).
 
 ## Independent centered-entry waves (KAN-13)
@@ -76,10 +76,10 @@ late-stage health totals are 35, 43, 47 and 52. Scout fire is gentler, with no e
 Human playtesting should assess clear time and added item/coin income; geometry
 checks alone do not establish balance approval.
 
-Stages 4/8 scale only ordinary-enemy item probability by 2/3: with the stock
+Stage 8 scales only ordinary-enemy item probability by 2/3: with the stock
 15% configuration this is 10%, or 3.9 expected ordinary supplies across 39 kills
 instead of 5.85. Special-enemy supplies, coins, item weights/effects and all other
-stages retain their rules. Endless uses the unchanged level-1 item bridge.
+stages, including stage 4, retain their rules. Endless uses the unchanged level-1 item bridge.
 
 From the repository root, with JDK 17 or later on PATH, run:
 

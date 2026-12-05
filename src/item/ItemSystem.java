@@ -488,7 +488,7 @@ public final class ItemSystem {
     private Map<DropSource, DropRule> dropRules(int level) {
         // Campaign-only adjustment; Endless begins its native item bridge at level 1.
         // Retain the configured item mix, stack decay and special-enemy supplies.
-        double regularProbability = balance.regularDropProbability * (level == 4 || level == 8 ? 2.0 / 3.0 : 1.0);
+        double regularProbability = balance.regularDropProbability * (level == 8 ? 2.0 / 3.0 : 1.0);
         Map<String, Double> weights = balance.dropWeights;
         Map<String, Double> decay = new java.util.LinkedHashMap<String, Double>();
         decay.put("rapid_fire", balance.rapidFireDropDecay);

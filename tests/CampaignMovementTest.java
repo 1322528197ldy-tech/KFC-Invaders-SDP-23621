@@ -715,17 +715,21 @@ public final class CampaignMovementTest {
     }
 
     private static void difficultyProgression() throws Exception {
-        int earlyInterval = Integer.MAX_VALUE;
+        int[] originalEarlyIntervals = {2000, 2500, 1500, 1100};
         for (int stage = 1; stage <= 4; stage++) {
             GameSettings config = settings(stage);
-            check(config.getShootingFrecuency() < earlyInterval,
-                    "Opening stages progressively increase configured firing pressure");
+            check(config.getShootingFrecuency() == originalEarlyIntervals[stage - 1],
+                    "Opening stages retain their PR52 firing settings");
             check(config.getTwoHitEnemyCount() == 0,
                     "Opening stages retain one-hit enemies");
-            earlyInterval = config.getShootingFrecuency();
         }
-        check(settings(4).getShootingFrecuency() > settings(6).getShootingFrecuency() * 1.8,
-                "Late campaign begins with substantially more firing pressure than the opening stages");
+        int[] originalLateIntervals = {900, 750, 625, 500};
+        for (int stage = 6; stage <= 9; stage++) {
+            check(settings(stage).getShootingFrecuency() < originalLateIntervals[stage - 6],
+                    "Each late stage increases firing pressure relative to PR52");
+        }
+        check(settings(4).getShootingFrecuency() > settings(6).getShootingFrecuency() * 1.4,
+                "Late campaign raises firing pressure without weakening the opening stages");
         int previousHealth = 0;
         int previousInterval = Integer.MAX_VALUE;
         for (int stage = 6; stage <= 9; stage++) {
@@ -770,9 +774,9 @@ public final class CampaignMovementTest {
             var rules = (item.ItemAPI.LevelRules) get(get(items, "manager"), "rules");
             var regular = rules.dropRules.get(item.ItemAPI.DropSource.REGULAR_ENEMY);
             var special = rules.dropRules.get(item.ItemAPI.DropSource.SPECIAL_ENEMY);
-            boolean reduced = stage == 4 || stage == 8;
+            boolean reduced = stage == 8;
             check(Math.abs(regular.probability - (reduced ? 0.10 : 0.15)) < 1e-12,
-                    "Only stages 4/8 lower ordinary supply probability");
+                    "Only stage 8 lowers ordinary supply probability; stage 4 is restored");
             check(special.probability == 1.0 && regular.weights.equals(special.weights)
                             && regular.stackDecay.equals(special.stackDecay),
                     "Special supplies and the item mix/stack decay remain intact");

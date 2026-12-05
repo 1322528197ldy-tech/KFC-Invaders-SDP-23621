@@ -45,38 +45,38 @@ public final class Core {
 	
 	/** Difficulty settings for level 1. */
 	private static final GameSettings SETTINGS_LEVEL_1 =
-			new GameSettings(5, 3, 60, 3200, GameSettings.MovementPattern.DIAGONAL_PATROL, 0);
+			new GameSettings(5, 3, 60, 2000, GameSettings.MovementPattern.DIAGONAL_PATROL, 0);
 	/** Difficulty settings for level 2. */
 	private static final GameSettings SETTINGS_LEVEL_2 =
-			new GameSettings(5, 4, 50, 2800, GameSettings.MovementPattern.DIAMOND_PATROL, 0,
+			new GameSettings(5, 4, 50, 2500, GameSettings.MovementPattern.DIAMOND_PATROL, 0,
 					GameSettings.FormationLayout.STAIRCASE, GameSettings.FiringPattern.RANDOM);
 	/** Difficulty settings for level 3. */
 	private static final GameSettings SETTINGS_LEVEL_3 =
-			new GameSettings(4, 5, 40, 2200, GameSettings.MovementPattern.ELLIPSE_PATROL, 0,
+			new GameSettings(4, 5, 40, 1500, GameSettings.MovementPattern.ELLIPSE_PATROL, 0,
 					GameSettings.FormationLayout.SPLIT_WINGS, GameSettings.FiringPattern.ALTERNATING_SIDES);
 	/** Difficulty settings for level 4. */
 	private static final GameSettings SETTINGS_LEVEL_4 =
-			new GameSettings(6, 5, 30, 1750, GameSettings.MovementPattern.RECTANGLE_PATROL, 0,
+			new GameSettings(6, 5, 30, 1100, GameSettings.MovementPattern.RECTANGLE_PATROL, 0,
 					GameSettings.FormationLayout.FORWARD_CENTER, GameSettings.FiringPattern.CENTER_WINGS);
 	/** Difficulty settings for level 5. */
 	private static final GameSettings SETTINGS_LEVEL_5 =
 			new GameSettings(5, 4, 5, 1000);
 	/** Difficulty settings for level 6. */
 	private static final GameSettings SETTINGS_LEVEL_6 =
-			new GameSettings(6, 4, 10, 900, GameSettings.MovementPattern.SERPENTINE_PATROL,
+			new GameSettings(6, 4, 10, 750, GameSettings.MovementPattern.SERPENTINE_PATROL,
 					2, GameSettings.FormationLayout.THREE_SQUADS,
 					GameSettings.FiringPattern.LEFT_TO_RIGHT);
 	/** Difficulty settings for level 7. */
 	private static final GameSettings SETTINGS_LEVEL_7 =
-			new GameSettings(10, 6, 5, 750, GameSettings.MovementPattern.FIGURE_EIGHT_PATROL, 4,
+			new GameSettings(10, 6, 5, 625, GameSettings.MovementPattern.FIGURE_EIGHT_PATROL, 4,
 					GameSettings.FormationLayout.HOLLOW_FRAME, GameSettings.FiringPattern.OUTSIDE_IN);
 	/** Difficulty settings for level 8. */
 	private static final GameSettings SETTINGS_LEVEL_8 =
-			new GameSettings(8, 8, 3, 550, GameSettings.MovementPattern.SIX_POINT_PATROL, 8,
+			new GameSettings(8, 8, 3, 500, GameSettings.MovementPattern.SIX_POINT_PATROL, 8,
 					GameSettings.FormationLayout.CROSS, GameSettings.FiringPattern.INSIDE_OUT);
 	/** Difficulty settings for level 9. */
 	private static final GameSettings SETTINGS_LEVEL_9 =
-			new GameSettings(7, 7, 1, 500, GameSettings.MovementPattern.MIXED_PATROL,
+			new GameSettings(7, 7, 1, 475, GameSettings.MovementPattern.MIXED_PATROL,
 					8, GameSettings.FormationLayout.CROSSING_RANKS,
 					GameSettings.FiringPattern.PATROL_SEQUENCE);
 	/** Difficulty settings for level 10. */
