@@ -6,13 +6,13 @@ These checks exercise ordinary campaign stages 1-4 and 6-9.
 
 | Stage | Enemies | Layout | Firing sequence | Configured interval (ms) |
 | --- | --- | --- | --- | --- |
-| 1 | 15 | Grid | Random exposed column | 2000 |
-| 2 | 20 | Descending staircase | Random exposed column | 2500 |
-| 3 | 20 | Two separated wings | Left wing, right wing | 1500 |
-| 4 | 30 | Forward center with recessed wings | Center, wings | 1100 |
+| 1 | 15 | Grid | Random exposed column | 3200 |
+| 2 | 20 | Descending staircase | Random exposed column | 2800 |
+| 3 | 20 | Two separated wings | Left wing, right wing | 2200 |
+| 4 | 30 | Forward center with recessed wings | Center, wings | 1750 |
 | 6 | 24 | Three stepped squads | Left to right | 900 |
 | 7 | 28 | Hollow rectangular frame | Outer columns inward | 750 |
-| 8 | 28 | Thick cross | Center columns outward | 625 |
+| 8 | 28 | Thick cross | Center columns outward | 550 |
 | 9 | 33 | Crossing diagonal ranks | Sweep, alternate wings, center/wings with each route | 500 |
 
 Each firing turn emits one straight bullet from an exposed enemy. Empty groups
@@ -20,10 +20,11 @@ are skipped immediately while surviving enemies retain their original group.
 Stage 9 follows its existing diamond, serpentine and figure-eight route phases.
 Ordered firing uses fixed intervals, so successive shots cannot randomly swing
 between rapid fire and long gaps. Stages 1-2 retain their variable random-column
-shots. Two-hit enemy counts for stages 6-9 are 2, 4, 6 and 8; their total health
-budgets are 26, 32, 34 and 41. Stage 6's serpentine cycle takes 1080 updates
+shots. Two-hit enemy counts for stages 6-9 are 2, 4, 8 and 8; their total health
+budgets are 26, 32, 36 and 41. Stage 6's serpentine cycle takes 1080 updates
 (18 seconds at 60 Hz) to provide a gentler introduction to late campaigns.
-Values are initial playtest candidates.
+The December 5 calibration changes only stages 1-4/8; see
+[the exact delta and verification](../../docs/kfc/final-balance-dec05.md).
 
 ## Independent centered-entry waves (KAN-13)
 
@@ -71,9 +72,14 @@ Boss stages 5/10 keep their existing encounters.
 
 The scout waves add ordinary one-hit enemies before the complete main formation.
 Whole-level enemy counts are 22, 27, 29, 39, 33, 39, 39 and 44 for stages 1-4 and 6-9;
-late-stage health totals are 35, 43, 45 and 52. Scout fire is gentler, with no elites.
+late-stage health totals are 35, 43, 47 and 52. Scout fire is gentler, with no elites.
 Human playtesting should assess clear time and added item/coin income; geometry
 checks alone do not establish balance approval.
+
+Stages 4/8 scale only ordinary-enemy item probability by 2/3: with the stock
+15% configuration this is 10%, or 3.9 expected ordinary supplies across 39 kills
+instead of 5.85. Special-enemy supplies, coins, item weights/effects and all other
+stages retain their rules. Endless uses the unchanged level-1 item bridge.
 
 From the repository root, with JDK 17 or later on PATH, run:
 
