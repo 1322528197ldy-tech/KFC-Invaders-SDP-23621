@@ -715,6 +715,21 @@ public final class CampaignMovementTest {
     }
 
     private static void difficultyProgression() throws Exception {
+        int[] originalEarlyIntervals = {2000, 2500, 1500, 1100};
+        for (int stage = 1; stage <= 4; stage++) {
+            GameSettings config = settings(stage);
+            check(config.getShootingFrecuency() == originalEarlyIntervals[stage - 1],
+                    "Opening stages retain their PR52 firing settings");
+            check(config.getTwoHitEnemyCount() == 0,
+                    "Opening stages retain one-hit enemies");
+        }
+        int[] originalLateIntervals = {900, 750, 625, 500};
+        for (int stage = 6; stage <= 9; stage++) {
+            check(settings(stage).getShootingFrecuency() < originalLateIntervals[stage - 6],
+                    "Each late stage increases firing pressure relative to PR52");
+        }
+        check(settings(4).getShootingFrecuency() > settings(6).getShootingFrecuency() * 1.4,
+                "Late campaign raises firing pressure without weakening the opening stages");
         int previousHealth = 0;
         int previousInterval = Integer.MAX_VALUE;
         for (int stage = 6; stage <= 9; stage++) {
@@ -733,6 +748,53 @@ public final class CampaignMovementTest {
             previousHealth = health;
             previousInterval = config.getShootingFrecuency();
         }
+    }
+
+    /** Exercise the native item bridge at a roll between the two drop thresholds. */
+    private static void campaignDropScope() throws Exception {
+        class ThresholdRandom extends java.util.Random {
+            private static final long serialVersionUID = 1L;
+            double roll = 0.12;
+            @Override public double nextDouble() { return roll; }
+        }
+        ThresholdRandom random = new ThresholdRandom();
+        var constructor = ItemSystem.class.getDeclaredConstructor(java.util.Random.class);
+        constructor.setAccessible(true);
+        ItemSystem items = constructor.newInstance(random);
+        entity.Entity ship = new entity.Entity(200, 450, 10, 10, java.awt.Color.GREEN);
+        ItemSystem.GameHooks hooks = new ItemSystem.GameHooks() {
+            public int getLives() { return 3; }
+            public void addLife() {}
+            public void addScore(int points) {}
+        };
+        // Include transitions away from tuned stages, restart, bosses and Endless's
+        // native bridge entry at level 1, rather than testing isolated settings only.
+        for (int stage : new int[] {1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 10, 1}) {
+            items.beginLevel(stage, 432, ship, hooks);
+            var rules = (item.ItemAPI.LevelRules) get(get(items, "manager"), "rules");
+            var regular = rules.dropRules.get(item.ItemAPI.DropSource.REGULAR_ENEMY);
+            var special = rules.dropRules.get(item.ItemAPI.DropSource.SPECIAL_ENEMY);
+            boolean reduced = stage == 8;
+            check(Math.abs(regular.probability - (reduced ? 0.10 : 0.15)) < 1e-12,
+                    "Only stage 8 lowers ordinary supply probability; stage 4 is restored");
+            check(special.probability == 1.0 && regular.weights.equals(special.weights)
+                            && regular.stackDecay.equals(special.stackDecay),
+                    "Special supplies and the item mix/stack decay remain intact");
+            check(items.api().getView().drops.isEmpty(), "Stage starts with no stale drops");
+            random.roll = 0.12;
+            items.onEnemyDefeated(ship, false);
+            check(items.api().getView().drops.size() == (reduced ? 0 : 1),
+                    "A 12-percent roll follows the real stage-specific ordinary-drop rule");
+            int count = items.api().getView().drops.size();
+            items.onEnemyDefeated(ship, true);
+            check(items.api().getView().drops.size() == count + 1,
+                    "Special-enemy supply still drops on every defeat");
+            random.roll = 0.09;
+            items.onEnemyDefeated(ship, false);
+            check(items.api().getView().drops.size() == count + 2,
+                    "Ordinary drops still work below the reduced threshold");
+        }
+        items.endLevel();
     }
 
     public static void main(String[] args) throws Exception {
@@ -774,6 +836,7 @@ public final class CampaignMovementTest {
             System.out.println("PASS: stage " + stage + " sparse batches retain layout, types, health, patrol and firing groups");
         }
         difficultyProgression();
+        campaignDropScope();
         if (args.length > 0) screenshots(java.nio.file.Path.of(args[0]));
         System.out.println("PASS: " + checks + " campaign movement checks");
     }

@@ -81,7 +81,7 @@ public final class TwoHitEnemyTest {
                 if (enemy.getHealth() == 2) elites++;
                 else ordinary++;
             }
-            check(elites == (level >= 6 && level <= 9 ? (level - 5) * 2 : 0),
+            check(elites == switch (level) { case 6 -> 2; case 7 -> 4; case 8, 9 -> 8; default -> 0; },
                 "Stage placement " + level);
             check(ordinary + elites == settings.getEnemyCount(), "Formation size " + level);
         }
@@ -104,7 +104,7 @@ public final class TwoHitEnemyTest {
                                 + (level == 6 ? 32 : 0);
                     }
                 }
-                check(elites == (level - 5) * 2, "Exact random count " + level);
+                check(elites == settings.getTwoHitEnemyCount(), "Exact random count " + level);
                 layouts.add(layout.toString());
             }
             check(layouts.size() > 1, "Layouts vary across starts " + level);
